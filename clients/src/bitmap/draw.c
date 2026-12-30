@@ -23,6 +23,7 @@ void fill(unsigned char column, unsigned char top, unsigned char bytes, unsigned
 void clear_content(void) {
     fill(0, CONTENT_TOP, LINE_BYTES, CONTENT_BOTTOM - CONTENT_TOP, 0);
     logo_shown(0);
+    styled(CONTENT_TOP, CONTENT_BOTTOM - CONTENT_TOP, STYLE_PAGE);
 }
 
 void text(int x, unsigned char y, const void *font, const char *string) {

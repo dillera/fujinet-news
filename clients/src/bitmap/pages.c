@@ -46,10 +46,16 @@ void show_help(void) {
     finish();
 }
 
-#if SERIF_FONTS
+#if FIXED_FONTS
+#define FONT_FAMILIES   "Adobe's, from the X Window System"
+#define FONT_NOTE       "Cherry by camille, Departure Mono by Helena Zhang"
+#elif SERIF_FONTS
 #define FONT_FAMILIES   "Adobe Helvetica, Times, Schoolbook"
 #else
 #define FONT_FAMILIES   "Adobe Helvetica"
+#endif
+#ifndef FONT_NOTE
+#define FONT_NOTE       "from the X Window System"
 #endif
 
 static const struct row info[] = {
@@ -84,7 +90,7 @@ void show_info(void) {
     rows(info + 1, 1, TEXT_Y, INFO_X);
     text(INFO_X, TEXT_Y + NOTE_GAP, font_small, "github.com/nwah/propfont,  MIT License");
     rows(info + 2, 1, FONTS_Y, INFO_X);
-    text(INFO_X, FONTS_Y + NOTE_GAP, font_small, "from the X Window System");
+    text(INFO_X, FONTS_Y + NOTE_GAP, font_small, FONT_NOTE);
     rows(info + 3, 1, ORIGINAL_Y, INFO_X);
 #ifdef ORIGINAL_NOTE
     text(INFO_X, ORIGINAL_Y + NOTE_GAP, font_small, ORIGINAL_NOTE);
@@ -99,12 +105,23 @@ void show_info(void) {
 
 /* The settings: a box for each value, and below them an article to try it on */
 #define BOX_COLUMN      9
-#define BOX_BYTES       16
 #define BOX_HEIGHT      14
+#ifdef SCREENS
+#define ROWS            3
+#define BOX_BYTES       19
+#define FONT_ROW        14
+#define COLORS_ROW      29
+#define SCREEN_ROW      44
+#define RULE            60
+#define SAMPLE_TOP      63
+#else
+#define ROWS            2
+#define BOX_BYTES       16
 #define FONT_ROW        16
 #define COLORS_ROW      32
 #define RULE            50
 #define SAMPLE_TOP      54
+#endif
 
 static const char sample[] =
     "Your news will look like this. The quick brown fox jumps over the lazy dog, while 64K "
@@ -116,12 +133,16 @@ static const char sample[] =
 
 static void draw_settings(unsigned char row) {
     box(BOX_COLUMN, FONT_ROW, BOX_BYTES, BOX_HEIGHT, font_names[font], row == 0);
-    box(BOX_COLUMN, COLORS_ROW, BOX_BYTES, BOX_HEIGHT, theme_names[theme], row != 0);
+    box(BOX_COLUMN, COLORS_ROW, BOX_BYTES, BOX_HEIGHT, theme_names[theme], row == 1);
+#ifdef SCREENS
+    box(BOX_COLUMN, SCREEN_ROW, BOX_BYTES, BOX_HEIGHT, screen_names[screen_kind], row == 2);
+#endif
 }
 
 static void draw_sample(void) {
     fill(0, SAMPLE_TOP, LINE_BYTES, CONTENT_BOTTOM - SAMPLE_TOP, 0);
     text(MARGIN, SAMPLE_TOP, font_bold, "News Readers Get a Choice of Fonts");
+    styled(SAMPLE_TOP, 12, STYLE_TITLE);
     draw_body(sample, SAMPLE_TOP + 16);
 }
 
@@ -133,6 +154,9 @@ void show_settings(void) {
     status("UP, DOWN: choose    LEFT, RIGHT: change", BACK_KEY " done");
     text(LEFT, FONT_ROW + 2, font_bold, "Font");
     text(LEFT, COLORS_ROW + 2, font_bold, THEME_LABEL);
+#ifdef SCREENS
+    text(LEFT, SCREEN_ROW + 2, font_bold, "Screen");
+#endif
     fill(0, RULE, LINE_BYTES, 1, 1);
     draw_settings(row);
     draw_sample();
@@ -147,8 +171,11 @@ void show_settings(void) {
                 save_config();
                 return;
             case I_UP:
+                row = row == 0 ? ROWS - 1 : row - 1;
+                draw_settings(row);
+                break;
             case I_DOWN:
-                row ^= 1;
+                row = row == ROWS - 1 ? 0 : row + 1;
                 draw_settings(row);
                 break;
             case I_THEME:
@@ -169,6 +196,11 @@ void show_settings(void) {
                 change_font(step);
                 draw_settings(row);
                 draw_sample();
+#ifdef SCREENS
+            } else if (row == 2) {
+                change_screen(step);
+                draw_settings(row);
+#endif
             } else {
                 change_theme(step);
                 show_as_page();

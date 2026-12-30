@@ -29,13 +29,16 @@
 
 #define START_OF(bank)  ((bank) * (unsigned)0x400)
 
-/* Paper, the two extra colors, and ink */
-#define COLORS          4
+/* Paper, the two extra colors, and ink; and with the other kind of screen, 12 more */
+#define COLORS          16
 #define PICKED          1       /* what is selected, and the logo's diamonds */
 #define SOFT            2       /* the bars, lines, and the logo's lines */
 
-const unsigned char *theme_colors(void);
+const unsigned char *theme_colors(void);        /* paper, PICKED, SOFT and ink */
+void screen_colors(unsigned char *colors);      /* all of the screen's */
 void set_colors(const unsigned char *colors);
+void hide(unsigned char color);                 /* make them all the same */
+void change_kind(void);                         /* have the kind of screen of the settings */
 void next_frame(void);
 
 /* At 1.79 MHz, and as it was before: HDB-DOS may count on that */

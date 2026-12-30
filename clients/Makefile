@@ -47,8 +47,8 @@ HIRESTXT_LIB =
 # Format: platform+=combo1,combo2
 PLATFORM_COMBOS = \
   c64+=commodore \
-  atari+=bitmap,bitmap/cc65 \
-  apple2+=bitmap,bitmap/cc65 \
+  atari+=bitmap,bitmap/cc65,bitmap/cc65/packed \
+  apple2+=bitmap,bitmap/cc65,bitmap/cc65/serif \
   atari-pas+=atari \
   atarixe+=atari \
   msxrom+=msx \
@@ -80,7 +80,7 @@ LDFLAGS_EXTRA_VIC20 = -C src/vic20/cart.cfg
 NEWS_BITMAP = news3 news2 news32
 COCO_BITMAP = $(filter $(NEWS_BITMAP),$(PRODUCT))
 ifneq ($(COCO_BITMAP),)
-COCO_DIRS_news3 = src/coco3 src/bitmap/cmoc/serif
+COCO_DIRS_news3 = src/coco3 src/bitmap/cmoc/packed
 COCO_DIRS_news2 = src/coco2 src/coco2/ram64 src/bitmap/cmoc/serif
 COCO_DIRS_news32 = src/coco2 src/coco2/ram32
 SRC_DIRS = src/bitmap src/bitmap/cmoc $(COCO_DIRS_$(PRODUCT))
@@ -88,8 +88,8 @@ SRC_DIRS = src/bitmap src/bitmap/cmoc $(COCO_DIRS_$(PRODUCT))
 HIRESTXT_LIB = __UNDEFINED__
 # They never go back to BASIC, so they can take the memory and the stack that BASIC had.
 # news32 has its screen below it, and the news above.
-NEWS32_END = 6C80
-LDFLAGS_EXTRA_COCO = $(if $(filter news32,$(PRODUCT)),--org=1E00 --limit=$(NEWS32_END),--org=0E00 --limit=7C00)
+NEWS32_END = 6D00
+LDFLAGS_EXTRA_COCO = $(if $(filter news32,$(PRODUCT)),--org=1E00 --limit=$(NEWS32_END),$(if $(filter news3,$(PRODUCT)),--org=0E00 --limit=7D00,--org=0E00 --limit=7C00))
 CFLAGS_EXTRA_COCO = --initial-s=7FFF
 else
 LDFLAGS_EXTRA_COCO = --org=2200 --limit=7E00
@@ -127,25 +127,40 @@ LDFLAGS_EXTRA_C16 = -C src/c64/c64.cfg
 # Atari, Apple II and CoCo: they share the client in src/bitmap
 
 # propfont draws the proportional text: https://github.com/nwah/propfont
-PROPFONT_COMMIT = 1e631189345f58f625ffe179ba106b17f3d0d455
+PROPFONT_COMMIT = 9a67ff0bdbeffa24729103fc79cf9d401bf920cd
 PROPFONT_DIR = $(CACHE_DIR)/propfont-$(PROPFONT_COMMIT)
-PROPFONT_LIB = $(PROPFONT_DIR)/build/propfont-$(PLATFORM).lib
+# The Atari has the one with half of the shift tables, which draws 9% slower and takes 2K less
+PROPFONT_LIB = $(PROPFONT_DIR)/build/propfont-$(PLATFORM)$(if $(filter atari,$(PLATFORM)),-2k).lib
 PROPFONT_URL = https://github.com/nwah/propfont/archive/$(PROPFONT_COMMIT).tar.gz
 
 $(PROPFONT_DIR)/Makefile:
 	mkdir -p $(CACHE_DIR)
 	curl -sSfL $(PROPFONT_URL) | tar -xz -C $(CACHE_DIR)
+	@# The same condition, in a way that older versions of ca65 can read too
+	sed 's/\.or \.not COLOR$$/.or COLOR = 0/' $(@D)/src/cc65/propfont.s > $(@D)/propfont.s
+	mv $(@D)/propfont.s $(@D)/src/cc65/propfont.s
 	touch $@
 
 $(PROPFONT_LIB): | $(PROPFONT_DIR)/Makefile
-	$(MAKE) -C $(PROPFONT_DIR) TARGET=$(PLATFORM)
+	$(MAKE) -C $(PROPFONT_DIR) build/$(@F)
+
+# The fonts that only articles have take half the room when they are packed
+PACK = python3 src/bitmap/tools/pack.py
+PACKED_FONTS = timR10 ncenR10 cherry11 departure11 courR12
 
 ########################################
 # Atari customization
 
 CFLAGS_EXTRA_ATARI = -Cl
 EXTRA_INCLUDE_ATARI = src/atari src/bitmap $(PROPFONT_DIR)/src/cc65
-ASFLAGS_EXTRA_ATARI = --bin-include-dir src/bitmap/fonts
+ATARI_FONTS = $(CACHE_DIR)/atari-fonts
+ASFLAGS_EXTRA_ATARI = --bin-include-dir src/bitmap/fonts --bin-include-dir $(ATARI_FONTS)
+EXTRA_S_DEPS_ATARI = $(ATARI_FONTS)/done
+$(ATARI_FONTS)/done: $(PACKED_FONTS:%=src/bitmap/fonts/%.pf) src/bitmap/tools/pack.py
+	mkdir -p $(ATARI_FONTS)
+	$(PACK) $(PACKED_FONTS:%=src/bitmap/fonts/%.pf) $(ATARI_FONTS)
+	touch $@
+
 EXTRA_C_DEPS_ATARI = $(PROPFONT_LIB)
 LIBS_EXTRA_ATARI = $(PROPFONT_LIB)
 
@@ -212,10 +227,11 @@ LIBS_EXTRA_COCO = -L$(PROPFONT_COCO)/build -l$(PROPFONT_COCO_NAME)
 # The fonts by columns
 COCO_FONTS = $(CACHE_DIR)/coco-fonts
 EXTRA_ASM_DEPS_COCO = $(COCO_FONTS)/done
-$(COCO_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefile
+$(COCO_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) src/bitmap/tools/pack.py | $(PROPFONT_DIR)/Makefile
 	mkdir -p $(COCO_FONTS)
 	for f in $(wildcard src/bitmap/fonts/*.pf); do \
 	  python3 $(PROPFONT_DIR)/tools/pfcol.py $$f $(COCO_FONTS)/$$(basename $$f) || exit 1; \
 	done
+	$(PACK) $(PACKED_FONTS:%=$(COCO_FONTS)/%.pf) $(COCO_FONTS)
 	touch $@
 endif

@@ -22,6 +22,8 @@
 #define THEMES          5
 #define THEME_LABEL     "Colors"
 #define ROM_FONT        0
+#define MONO_FONTS
+#define SCREENS         2
 
 /* propfont draws in a shadow of the screen: see screen.c */
 #define SHADOWED

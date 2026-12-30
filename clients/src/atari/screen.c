@@ -102,6 +102,7 @@ void screen_on(void) {
     _graphics(8 + 16);
     POKE(SDMCTL, 0);
     waitvsync();
+    find_system();
     pf_init((void *)PEEKW(SAVMSC));
     spinner_at = pf_line(STATUS_TOP + 2) + LINE_BYTES - 2;
     spinning = 0;

@@ -3,7 +3,13 @@
 #define CONFIG_H
 
 /* These say what is in use, and change it by one, up or down */
+#include "platform.h"
+
 extern unsigned char theme, font;
+#ifdef SCREENS
+extern unsigned char screen_kind;
+void change_screen(signed char step);
+#endif
 void change_theme(signed char step);
 void change_font(signed char step);
 

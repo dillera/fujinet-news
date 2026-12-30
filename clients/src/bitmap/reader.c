@@ -26,6 +26,7 @@ static unsigned char body_top;          /* on the first page, below the title */
 /* Lay out a page of text from y down, and draw it or not. Returns where the next starts. */
 static const char *body(const char *from, unsigned char y, unsigned char draw) {
     pf_set_font(body_font);
+    set_fixed(body_fixed);
     while (*from && y <= CONTENT_BOTTOM - body_height) {
         from = pf_wrap(line, sizeof line, from, TEXT_WIDTH);
         if (draw)
@@ -34,6 +35,7 @@ static const char *body(const char *from, unsigned char y, unsigned char draw) {
         if (from[-1] == NEWLINE_CHAR)
             y += PARAGRAPH_GAP;
     }
+    set_fixed(0);
     return from;
 }
 
@@ -49,14 +51,17 @@ static unsigned char title(unsigned char draw) {
     pf_set_font(font_bold);
     while (*rest && lines != TITLE_LINES) {
         rest = pf_wrap(line, sizeof line, rest, TEXT_WIDTH);
-        if (draw)
+        if (draw) {
             draw_text(MARGIN, y, line);
+            styled(y, TITLE_SPACING, STYLE_TITLE);
+        }
         y += TITLE_SPACING;
         ++lines;
     }
     if (draw) {
         put_part(put(put_part(line, article.source, 40), ",  "), article.date, 16);
         text(MARGIN, y, font_small, line);
+        styled(y, SMALL_SPACING, STYLE_SMALL);
         fill(0, y + SMALL_SPACING + 1, LINE_BYTES, 1, 1);
     }
     return y + SMALL_SPACING + 5;

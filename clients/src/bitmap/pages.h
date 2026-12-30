@@ -2,7 +2,7 @@
 #ifndef PAGES_H
 #define PAGES_H
 
-#define VERSION         "1.1"
+#define VERSION         "1.2"
 
 void show_help(void);
 void show_info(void);

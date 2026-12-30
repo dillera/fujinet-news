@@ -49,6 +49,10 @@ extern unsigned char paper;
     { "I",                      "about, from the menu" }, \
     { "H or ?",                 "this page, from the menu" }
 
+/* In system.c */
+const char *system_name(void);
+#define SYSTEM          system_name()
+
 #define ORIGINAL_NOTE   "First Apple II client by Thomas Cherryhomes"
 
 #endif

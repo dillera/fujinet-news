@@ -21,6 +21,7 @@
 #define THEMES          5
 #define THEME_LABEL     "Colors"
 #define ROM_FONT        1
+#define MONO_FONTS
 
 /* The spinner, in irq.s */
 extern unsigned char spinning;
@@ -45,5 +46,10 @@ extern unsigned char spinning;
     { "S",                      "settings, from the menu" }, \
     { "I",                      "about FujiNews, from the menu" }, \
     { "H or HELP",              "this page, from the menu" }
+
+/* In system.c */
+void find_system(void);
+const char *system_name(void);
+#define SYSTEM          system_name()
 
 #endif

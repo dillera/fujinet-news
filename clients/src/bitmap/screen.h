@@ -12,6 +12,8 @@
      THEMES, THEME_LABEL    how many, and what to call them
      FEW_FONTS              defined if there is only room for Helvetica
      ROM_FONT               1 if there is a font in ROM to use, or 0
+     MONO_FONTS             defined if there are the fonts with a fixed width too
+     SCREENS, screen_names  how many kinds of screen to choose from, if there is a choice
      NEWLINE, NEWLINE_CHAR  what propfont starts a new line at, which isn't always '\n'
      PAGE_GAP               lines between the bar and a page's text
      busy(on)               shows that it is waiting for the network
@@ -37,15 +39,20 @@
 
 #define NO_ITEM         0xFF
 
-/* in cc65/data.s and cmoc/fonts.asm */
+/* in cc65/data.s and cmoc/fonts.asm, and the folders next to those */
 extern const unsigned char font_body[], font_bold[], font_small[], font_times[],
-                           font_schoolbook[], font_logo[];
+                           font_schoolbook[], font_cherry[], font_departure[], font_courier[],
+                           font_logo[];
 
 /* In each machine's screen.c */
 extern const char *const theme_names[THEMES];
 void screen_on(void);
 void screen_off(void);
 void set_theme(unsigned char number);
+#ifdef SCREENS
+extern const char *const screen_names[SCREENS];
+void set_screen(unsigned char number);
+#endif
 /* Show the content as items of a list, one of them highlighted, or as a page (NO_ITEM) */
 void show_as_list(unsigned char selected);
 void show_as_page(void);
@@ -65,12 +72,18 @@ void draw_text(int x, unsigned char y, const char *string);
 void tinted(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
             unsigned char color);
 void logo_shown(unsigned char top);                 /* 0: no more */
+/* and, if there are enough of them, to all text in some lines, until the content is cleared */
+#define STYLE_PAGE      0
+#define STYLE_TITLE     1
+#define STYLE_SMALL     2
+void styled(unsigned char top, unsigned char lines, unsigned char style);
 #else
 #define changed(top, lines)
 #define show_changes()
 #define draw_text(x, y, string) pf_draw(x, y, string)
 #define tinted(column, top, bytes, lines, color)
 #define logo_shown(top)
+#define styled(top, lines, style)
 #endif
 
 /* In draw.c. Fill lines of the screen from byte column to column + bytes with ink or paper. */

@@ -38,7 +38,9 @@ static void draw_menu(unsigned char category) {
     text(TITLE_X, 28, font_bold, "News reader client");
     text(TITLE_X, 41, font_body, "Original by bocianu");
     text(16, 64, font_small, "Server: fujinet.online/8bitnews");
+    styled(64, 11, STYLE_SMALL);
     text(16, 86, font_body, "Choose a category:");
+    styled(86, 12, STYLE_TITLE);
     for (i = 0; i != CATEGORIES; ++i)
         draw_category(i, i == category);
 }

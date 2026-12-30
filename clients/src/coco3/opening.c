@@ -149,7 +149,7 @@ static unsigned char nearer(unsigned char color, unsigned char other) {
 
 void show_opening(void) {
     const unsigned char *theme = theme_colors();
-    unsigned char colors[COLORS];
+    unsigned char colors[COLORS], wanted[COLORS];
     unsigned char i, step, time;
 
     show_changes();
@@ -174,22 +174,19 @@ void show_opening(void) {
     show_pictures();
 
     /* Everything has the diamond's color while the menu comes back */
-    for (i = 0; i != COLORS; ++i)
-        colors[i] = theme[PICKED];
-    next_frame();
-    set_colors(colors);
+    hide(theme[PICKED]);
+    memset(colors, theme[PICKED], COLORS);
     BANK_C000 = DISK_BASIC;
     BANK_E000 = SHADOW_BANK;
-    changed(0, PF_SCREEN_HEIGHT);
-    show_changes();             /* and the other banks */
+    change_kind();              /* and the other banks */
     run_fast();
-    VIDEO_START = START_OF(SCREEN_BANK);
+    screen_colors(wanted);
     next_frame();
     for (step = 3; step; --step) {
         for (time = FADE_TIME; time; --time)
             next_frame();
         for (i = 0; i != COLORS; ++i)
-            colors[i] = nearer(colors[i], theme[i]);
+            colors[i] = nearer(colors[i], wanted[i]);
         set_colors(colors);
     }
     while (tune_clock() < END && !key_is_down())

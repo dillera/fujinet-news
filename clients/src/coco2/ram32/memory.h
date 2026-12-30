@@ -4,8 +4,8 @@
 #define MEMORY_H
 
 #define SCREEN          0x0600
-#define NEWS            ((char *)0x6C80)            /* the makefile has this too: NEWS32_END */
-#define NEWS_SIZE       (0x7D80 - 0x6C80)           /* the stack takes 366 bytes of the rest */
+#define NEWS            ((char *)0x6D00)            /* the makefile has this too: NEWS32_END */
+#define NEWS_SIZE       (0x7D80 - 0x6D00)           /* the stack takes 366 bytes of the rest */
 #define RAM             "32K"
 #define READ_NEWS       network_read
 

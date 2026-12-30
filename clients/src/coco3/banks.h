@@ -4,9 +4,10 @@
 
 #define NEWS_BANK       0x31    /* at $8000 */
 #define SHADOW_BANK     0x30    /* at $E000 */
-#define SCREEN_BANK     0x32    /* and the next: at $8000 while it is written */
+#define SCREEN_BANK     0x32    /* and the next, or the next three: at $8000 while it is written */
 
-/* Only for the opening: another screen, and the logo's tables (zoom.asm) */
+/* Only for the opening: another screen, and the logo's tables (zoom.asm). It has 4 colors, and
+   with 16, the screen is there afterwards. */
 #define SCREEN_2_BANK   0x34
 #define LOGO_BANK       0x36
 
