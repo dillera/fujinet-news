@@ -13,10 +13,13 @@
 #include "screen.h"
 #include "strings.h"
 
-/* The categories' cells. platform.h has their width. */
+/* The categories' cells. screen.h and platform.h have the rest. */
 #define COLUMNS         3
-#define CELL_HEIGHT     20
-#define CELLS_TOP       104
+
+#ifndef NO_FUJINET
+#define LOST_FUJINET()  (network_init() != FN_ERR_OK)
+#define NO_FUJINET      "There is no FujiNet"
+#endif
 
 static char line[128];
 
@@ -24,7 +27,7 @@ static void draw_category(unsigned char number, unsigned char selected) {
     strcpy(line, categories[number]);
     line[0] -= 'a' - 'A';
     box(CELLS_LEFT + number % COLUMNS * CELL_WIDTH, CELLS_TOP + number / COLUMNS * CELL_HEIGHT,
-        CELL_WIDTH, CELL_HEIGHT - 4, line, selected);
+        CELL_WIDTH, CELL_BOX, line, selected);
 }
 
 static void draw_menu(unsigned char category) {
@@ -34,9 +37,9 @@ static void draw_menu(unsigned char category) {
     clear_content();
     header("FujiNews " VERSION, 0);
     status(ENTER_KEY " select    H help    S settings    I info", BACK_KEY " quit");
-    draw_logo(16, 24);
-    text(TITLE_X, 28, font_bold, "News reader client");
-    text(TITLE_X, 41, font_body, "Original by bocianu");
+    draw_logo(16, MENU_LOGO_TOP);
+    text(TITLE_X, MENU_LOGO_TOP + 4, font_bold, "News reader client");
+    text(TITLE_X, MENU_LOGO_TOP + 17, font_body, "Original by bocianu");
     text(16, 64, font_small, "Server: fujinet.online/8bitnews");
     styled(64, 11, STYLE_SMALL);
     text(16, 86, font_body, "Choose a category:");
@@ -197,10 +200,10 @@ int main(void) {
 
     if (!news_init())
         return 1;
-    if (network_init() != FN_ERR_OK) {
+    if (LOST_FUJINET()) {
         set_body_font(0);
         screen_on();
-        status("There is no FujiNet", "Press a key");
+        status(NO_FUJINET, "Press a key");
         get_input();
         screen_off();
         return 1;

@@ -11,7 +11,8 @@
      BAR_MODE, BAR_PAPER    the same for the bars
      THEMES, THEME_LABEL    how many, and what to call them
      FEW_FONTS              defined if there is only room for Helvetica
-     ROM_FONT               1 if there is a font in ROM to use, or 0
+     ROM_FONT               1 if there is a font in ROM to use, or 0. Then also ROM_FONT_NAME,
+                            ROM_FONT_SIZE and MAKE_ROM_FONT(room)
      MONO_FONTS             defined if there are the fonts with a fixed width too
      SCREENS, screen_names  how many kinds of screen to choose from, if there is a choice
      NEWLINE, NEWLINE_CHAR  what propfont starts a new line at, which isn't always '\n'
@@ -20,12 +21,36 @@
      ENTER_KEY, BACK_KEY    what those keys are called
      CELL_WIDTH, CELLS_LEFT, TITLE_X    where things go in the menu
      READ_NEWS              network_read, or what to call in its place
+     LOST_FUJINET, NO_FUJINET, OPEN_NEWS, CLOSE_NEWS, KEYS_WORK
+                            only if fujinet-lib isn't enough: see news.c, main.c and config.c
+     PART_MOST              characters to ask for at a time, if that is less than memory has room for
      HELP_X, HELP_ROWS      the help page
      SHADOWED               defined if what is drawn only shows after show_changes()
+     COLORED                defined if what is drawn has colors apart from its pixels. SHADOWED
+                            has that too.
+     draw_text, FILL_LINES  how to draw on the screen, if it takes more than propfont
      OPENING                what to do once, after the menu is first shown, if anything
      SYSTEM                 the machine it runs on and its memory, if the Info page shows it
      ORIGINAL_NOTE          more on where the program comes from, if there is any */
 #include "platform.h"
+
+/* Where things go, for machines whose platform.h doesn't say so */
+#ifndef BAR_TEXT
+#define BAR_TEXT(top)   ((top) + 1)     /* in the bar that starts there */
+#endif
+#ifndef CELLS_TOP
+#define CELLS_TOP       104
+#define CELL_HEIGHT     20
+#define CELL_BOX        16
+#endif
+#ifndef MENU_LOGO_TOP
+#define MENU_LOGO_TOP   24
+#define INFO_LOGO_TOP   134
+#define CALL_TOP        150
+#endif
+#ifndef BODY_TOP
+#define BODY_TOP(y)     (y)
+#endif
 
 #define MARGIN          6       /* left and right of all text */
 #define TEXT_WIDTH      (WIDTH - 2 * MARGIN)
@@ -66,7 +91,16 @@ char *news_memory(unsigned *size);
 void changed(unsigned char top, unsigned char lines);
 void show_changes(void);
 void draw_text(int x, unsigned char y, const char *string);
-/* It also adds colors: to what is ink in a part of the screen, and to the logo */
+#else
+#define changed(top, lines)
+#define show_changes()
+#ifndef draw_text
+#define draw_text(x, y, string) pf_draw(x, y, string)
+#endif
+#endif
+
+#if defined(SHADOWED) || defined(COLORED)
+/* Add colors: to what is ink in a part of the screen, and to the logo */
 #define TINT_PICKED     1
 #define TINT_BAR        2
 void tinted(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
@@ -78,9 +112,6 @@ void logo_shown(unsigned char top);                 /* 0: no more */
 #define STYLE_SMALL     2
 void styled(unsigned char top, unsigned char lines, unsigned char style);
 #else
-#define changed(top, lines)
-#define show_changes()
-#define draw_text(x, y, string) pf_draw(x, y, string)
 #define tinted(column, top, bytes, lines, color)
 #define logo_shown(top)
 #define styled(top, lines, style)

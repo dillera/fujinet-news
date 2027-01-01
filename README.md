@@ -12,8 +12,11 @@ Dec. 2024 - The server recently was updated to pull feeds from a new source, thi
 Client using CC65, with proportional fonts. See [its README](clients/src/bitmap/README.md).
 After the original client, written in Mad Pascal by bocianu.
 
-### CBM
-Clients using CC65
+### C64
+Client using CC65, with proportional fonts. It shares most of its code with the Atari's.
+
+### Other CBM
+Text clients for the C16 and VIC-20, using CC65
 
 ### Apple
 Client using CC65, with proportional fonts. It shares most of its code with the Atari's.

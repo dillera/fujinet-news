@@ -8,10 +8,14 @@
 static void fill_with(unsigned char column, unsigned char top, unsigned char bytes,
                       unsigned char lines, unsigned char value) {
     changed(top, lines);
+#ifdef FILL_LINES
+    FILL_LINES(column, top, bytes, lines, value);
+#else
     for (; lines; --lines) {
         memset(pf_line(top) + column, value, bytes);
         ++top;
     }
+#endif
 }
 
 void fill(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
@@ -48,10 +52,10 @@ static void bar(unsigned char top, const void *font, const char *left, const cha
     fill_with(0, top, LINE_BYTES, BAR_HEIGHT, BAR_PAPER);
     tinted(0, top, LINE_BYTES, BAR_HEIGHT, TINT_BAR);
     pf_set_mode(BAR_MODE);
-    text(MARGIN, top + 1, font, left);
+    text(MARGIN, BAR_TEXT(top), font, left);
     if (right) {
         pf_set_font(font_small);
-        draw_text(WIDTH - MARGIN - pf_text_width(right), top + 1, right);
+        draw_text(WIDTH - MARGIN - pf_text_width(right), BAR_TEXT(top), right);
     }
     pf_set_mode(PAGE_MODE);
 }

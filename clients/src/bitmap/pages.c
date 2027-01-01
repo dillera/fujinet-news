@@ -67,7 +67,9 @@ static const struct row info[] = {
 
 /* One more row makes them closer together */
 #ifdef SYSTEM
+#ifndef INFO_TOP
 #define INFO_TOP        14
+#endif
 #define INFO_GAP        14
 #define TEXT_Y          (INFO_TOP + 2 * INFO_GAP)
 #else
@@ -97,15 +99,18 @@ void show_info(void) {
 #endif
 
     fill(0, 122, LINE_BYTES, 1, 1);
-    draw_logo(16, 134);
-    text(CALL_COLUMN * PIXELS, 137, font_body, "All made possible by");
-    box(CALL_COLUMN, 150, CALL_BYTES, 16, "FujiNet.online", 1);
+    draw_logo(16, INFO_LOGO_TOP);
+    text(CALL_COLUMN * PIXELS, INFO_LOGO_TOP + 3, font_body, "All made possible by");
+    box(CALL_COLUMN, CALL_TOP, CALL_BYTES, 16, "FujiNet.online", 1);
     finish();
 }
 
 /* The settings: a box for each value, and below them an article to try it on */
 #define BOX_COLUMN      9
+#ifndef BOX_HEIGHT
 #define BOX_HEIGHT      14
+#endif
+#define LABEL_TEXT      ((BOX_HEIGHT - 10) / 2)
 #ifdef SCREENS
 #define ROWS            3
 #define BOX_BYTES       19
@@ -117,10 +122,12 @@ void show_info(void) {
 #else
 #define ROWS            2
 #define BOX_BYTES       16
+#ifndef FONT_ROW
 #define FONT_ROW        16
 #define COLORS_ROW      32
 #define RULE            50
 #define SAMPLE_TOP      54
+#endif
 #endif
 
 static const char sample[] =
@@ -152,10 +159,10 @@ void show_settings(void) {
 
     start("Settings");
     status("UP, DOWN: choose    LEFT, RIGHT: change", BACK_KEY " done");
-    text(LEFT, FONT_ROW + 2, font_bold, "Font");
-    text(LEFT, COLORS_ROW + 2, font_bold, THEME_LABEL);
+    text(LEFT, FONT_ROW + LABEL_TEXT, font_bold, "Font");
+    text(LEFT, COLORS_ROW + LABEL_TEXT, font_bold, THEME_LABEL);
 #ifdef SCREENS
-    text(LEFT, SCREEN_ROW + 2, font_bold, "Screen");
+    text(LEFT, SCREEN_ROW + LABEL_TEXT, font_bold, "Screen");
 #endif
     fill(0, RULE, LINE_BYTES, 1, 1);
     draw_settings(row);

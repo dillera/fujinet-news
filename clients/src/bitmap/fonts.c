@@ -4,7 +4,6 @@
 #include "screen.h"
 #include "unpack.h"
 
-#define ROM_CHARSET     ((void *)0xE000)
 #define HEIGHT_BITS     0x7F
 
 /* The FujiNet remembers a font by its number here, so new ones go at the end */
@@ -14,14 +13,14 @@ const char *const font_names[FONTS] = {
     "Times", "Schoolbook",
 #endif
 #if ROM_FONT
-    "Atari",
+    ROM_FONT_NAME,
 #endif
 #if FIXED_FONTS
     "Cherry Mono", "Departure Mono", "Courier"
 #endif
 };
 
-/* 0: made from the characters in the Atari's ROM. The others have none we can read.
+/* 0: made from the characters in the ROM, if it has any that we can read.
    With FIXED_FONTS, from Times on they are packed. */
 #define FIRST_PACKED    3
 static const unsigned char *const fonts[FONTS] = {
@@ -63,8 +62,8 @@ void set_body_font(unsigned char number) {
     body_font = fonts[number];
 #if ROM_FONT
     if (!body_font) {
-        room = (unsigned char *)news_lend(PF_CHARSET_SIZE);
-        pf_from_charset(room, ROM_CHARSET);
+        room = (unsigned char *)news_lend(ROM_FONT_SIZE);
+        MAKE_ROM_FONT(room);
         body_font = room;
     } else
 #endif

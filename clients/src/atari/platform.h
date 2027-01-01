@@ -21,6 +21,9 @@
 #define THEMES          5
 #define THEME_LABEL     "Colors"
 #define ROM_FONT        1
+#define ROM_FONT_NAME   "Atari"
+#define ROM_FONT_SIZE   PF_CHARSET_SIZE
+#define MAKE_ROM_FONT(room) pf_from_charset(room, (void *)0xE000)
 #define MONO_FONTS
 
 /* The spinner, in irq.s */

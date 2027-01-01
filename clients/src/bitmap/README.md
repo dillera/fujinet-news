@@ -1,7 +1,7 @@
 # FujiNews in proportional type
 
-The news reader for the Atari 8-bit, the Apple II and the CoCo. They share the code in this
-folder, and have their own screen and keyboard in `../atari`, `../apple2`, `../coco2` and
+The news reader for the Atari 8-bit, the Apple II, the C64 and the CoCo. They share the code in this
+folder, and have their own screen and keyboard in `../atari`, `../apple2`, `../c64`, `../coco2` and
 `../coco3`. After the Atari client that
 bocianu wrote in Mad Pascal, which is in this repository's history.
 
@@ -9,18 +9,19 @@ In `clients/`:
 
     make atari      # r2r/atari/news.com, and news.atr to boot from
     make apple2     # r2r/apple2/news.a2s, and news.po to boot from
+    make c64        # r2r/c64/news.prg, and news.d64 with it: LOAD"*",8,1
     make coco       # r2r/coco/news.dsk, for every CoCo
 
 The first build also downloads [propfont](https://github.com/nwah/propfont), at the version set in
 `clients/Makefile`.
 
-| | Atari | Apple II | CoCo 1 and 2 | CoCo 3 |
-|---|---|---|---|---|
-| Needs | 48K | 64K, ProDOS | 32K, HDB-DOS | 128K, HDB-DOS |
-| Compiler | cc65 | cc65 | cmoc | cmoc |
-| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | PMODE 4, 256x192 | GIME, 320x192 in 4 or 16 colors |
-| Highlights | colors, five themes | black on white, or white on black | inverted, four themes | colors, five themes |
-| Fonts | eight, and the ROM's | five | five, or three with 32K | eight |
+| | Atari | Apple II | C64 | CoCo 1 and 2 | CoCo 3 |
+|---|---|---|---|---|---|
+| Needs | 48K | 64K, ProDOS | any C64, or a C128 as one | 32K, HDB-DOS | 128K, HDB-DOS |
+| Compiler | cc65 | cc65 | cc65 | cmoc | cmoc |
+| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | bitmap, 320x200 | PMODE 4, 256x192 | GIME, 320x192 in 4 or 16 colors |
+| Highlights | colors, five themes | black on white, or white on black | colors, five themes | inverted, four themes | colors, five themes |
+| Fonts | eight, and the ROM's | five | eight, and the ROM's | five, or three with 32K | eight |
 
 ## How it works
 
@@ -30,7 +31,7 @@ The first build also downloads [propfont](https://github.com/nwah/propfont), at 
   the buffer, with its paragraphs. Lines and pages are made here (`reader.c`).
 - The FujiNet keeps the theme and the font in app key B0C1/02/C0, and on the CoCo 3 the kind of
   screen. The old Atari client's key has only the theme, and either can read the other's.
-- On the Atari and the CoCo 3, the fonts that only articles have are packed (`tools/pack.py`), which
+- On the Atari, the C64 and the CoCo 3, the fonts that only articles have are packed (`tools/pack.py`), which
   takes half the room. The one in use is unpacked to the end of the memory for the news.
 - The Info page shows the commit that the program was built from, with a `*` if there were
   changes since. So commit first, then build a release.
@@ -53,6 +54,26 @@ Apple II:
 - On a color screen, hi-res text has colored edges. It is best in monochrome.
 - The Info page knows the machine from the ID bytes in its ROM. The memory is what ProDOS found, which
   is 128K at most, so for a IIgs there is the version of its ROM instead (`system.c`).
+
+C64:
+
+- The bitmap is at $E000, in the RAM under the KERNAL, and its colors are at $CC00. All below that is
+  the program's, as BASIC is off. While propfont draws, the KERNAL and the interrupts are off too
+  (`bank.s`). Quitting restarts the C64.
+- Each cell of 8x8 pixels has two colors. What we draw has 192 of the 200 lines, and starts at the
+  fifth, so that the bars, the headlines and the boxes are whole cells. `screen.c` keeps what each cell
+  is for, and a theme has the colors for that.
+- The fonts and the news are in ASCII, and `ascii.h` keeps cc65 from making PETSCII of the strings. So
+  the fonts need no conversion, except the one from the ROM (`petscii.c`).
+- `network.c` talks to two kinds of firmware. After version 1.6.1 the FujiNet's C64 protocol changed to
+  packets, which is what fujinet-lib 5 has, and neither side understands the older one. The client finds
+  out which it is when it starts. Reading app keys doesn't work in 1.6.1, so there it doesn't remember
+  the settings.
+- The serial bus is slow, so articles come in parts of 2400 characters, and the bar at the bottom fills
+  while they do.
+- The Info page shows PAL or NTSC, from the number of lines, and the size of a RAM expansion
+  (`system.c`), which the program doesn't use. It leaves what is in there.
+- `make_d64.py` makes the disk, so that this needs no other tools.
 
 All CoCos:
 
@@ -132,7 +153,7 @@ To add one to the Settings page, put it at the end of the tables in `fonts.c`, a
 remembers its number, and in `screen.h`, `cc65/packed`, `cmoc/packed` and the makefile's
 `PACKED_FONTS`. For the machines without packed fonts it goes in `cc65/serif` and `cmoc/serif`. On the
 Atari each takes about 600 bytes from the memory for articles, which then come in more parts, and
-another 1.2K while it is in use, as the font from the ROM does. For the Apple II and the CoCo the makefile
+another 1.2K while it is in use, as the font from the ROM does. The C64 has room for more. For the Apple II and the CoCo the makefile
 converts them all to propfont's formats for those.
 
 `fonts/logo.pf` is the FujiNet logo: `python3 tools/logo2pf.py tools/logo.fnt fonts/logo.pf`.

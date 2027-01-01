@@ -28,6 +28,12 @@ SRC_DIRS = src src/%PLATFORM%
 # - empty which will use whatever is the latest
 # - undefined, no fujinet-lib will be used
 FUJINET_LIB = 4.10.0
+# The C64 needs 5.1.1 or later for what came after FujiNet firmware 1.6.1: see src/c64/network.c
+ifeq ($(PLATFORM),c64)
+FUJINET_LIB = 5.1.1
+# It says so in fujinet-version.h, and the makefiles would do it again
+override FUJINET_LIB_VERSION =
+endif
 
 # Some platforms don’t use FUJINET_LIB; set this to allow builds to continue
 # even if the library isn’t present.
@@ -46,7 +52,7 @@ HIRESTXT_LIB =
 # Define extra dirs ("combos") that expand with a platform.
 # Format: platform+=combo1,combo2
 PLATFORM_COMBOS = \
-  c64+=commodore \
+  c64+=bitmap,bitmap/cc65,bitmap/cc65/packed \
   atari+=bitmap,bitmap/cc65,bitmap/cc65/packed \
   apple2+=bitmap,bitmap/cc65,bitmap/cc65/serif \
   atari-pas+=atari \
@@ -119,12 +125,7 @@ endif
 LDFLAGS_EXTRA_C16 = -C src/c16/c16.cfg
 
 ########################################
-# C64 customization
-
-LDFLAGS_EXTRA_C16 = -C src/c64/c64.cfg
-
-########################################
-# Atari, Apple II and CoCo: they share the client in src/bitmap
+# Atari, Apple II, C64 and CoCo: they share the client in src/bitmap
 
 # propfont draws the proportional text: https://github.com/nwah/propfont
 PROPFONT_COMMIT = 9a67ff0bdbeffa24729103fc79cf9d401bf920cd
@@ -148,18 +149,21 @@ $(PROPFONT_LIB): | $(PROPFONT_DIR)/Makefile
 PACK = python3 src/bitmap/tools/pack.py
 PACKED_FONTS = timR10 ncenR10 cherry11 departure11 courR12
 
+# As they are, for the Atari and the C64
+PACKED_DIR = $(CACHE_DIR)/packed-fonts
+PACKED_FLAGS = --bin-include-dir src/bitmap/fonts --bin-include-dir $(PACKED_DIR)
+$(PACKED_DIR)/done: $(PACKED_FONTS:%=src/bitmap/fonts/%.pf) src/bitmap/tools/pack.py
+	mkdir -p $(PACKED_DIR)
+	$(PACK) $(PACKED_FONTS:%=src/bitmap/fonts/%.pf) $(PACKED_DIR)
+	touch $@
+
 ########################################
 # Atari customization
 
 CFLAGS_EXTRA_ATARI = -Cl
 EXTRA_INCLUDE_ATARI = src/atari src/bitmap $(PROPFONT_DIR)/src/cc65
-ATARI_FONTS = $(CACHE_DIR)/atari-fonts
-ASFLAGS_EXTRA_ATARI = --bin-include-dir src/bitmap/fonts --bin-include-dir $(ATARI_FONTS)
-EXTRA_S_DEPS_ATARI = $(ATARI_FONTS)/done
-$(ATARI_FONTS)/done: $(PACKED_FONTS:%=src/bitmap/fonts/%.pf) src/bitmap/tools/pack.py
-	mkdir -p $(ATARI_FONTS)
-	$(PACK) $(PACKED_FONTS:%=src/bitmap/fonts/%.pf) $(ATARI_FONTS)
-	touch $@
+ASFLAGS_EXTRA_ATARI = $(PACKED_FLAGS)
+EXTRA_S_DEPS_ATARI = $(PACKED_DIR)/done
 
 EXTRA_C_DEPS_ATARI = $(PROPFONT_LIB)
 LIBS_EXTRA_ATARI = $(PROPFONT_LIB)
@@ -197,6 +201,24 @@ $(APPLE2_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefi
 	  python3 $(PROPFONT_DIR)/tools/pf7.py $$f $(APPLE2_FONTS)/$$(basename $$f) || exit 1; \
 	done
 	touch $@
+
+########################################
+# C64 customization
+
+CFLAGS_EXTRA_C64 = -Cl
+EXTRA_INCLUDE_C64 = src/c64 src/bitmap $(PROPFONT_DIR)/src/cc65
+ASFLAGS_EXTRA_C64 = $(PACKED_FLAGS)
+EXTRA_S_DEPS_C64 = $(PACKED_DIR)/done
+EXTRA_C_DEPS_C64 = $(PROPFONT_LIB)
+LIBS_EXTRA_C64 = $(PROPFONT_LIB)
+
+# The program can go up to the screen's colors, as BASIC is off and the bitmap is under the
+# KERNAL. propfont.cfg gives it more zero page.
+LDFLAGS_EXTRA_C64 = -C $(PROPFONT_DIR)/src/c64/propfont.cfg \
+  -Wl -D,__HIMEM__=0xCC00,-D,__STACKSIZE__=0x400 -m $(OBJ_DIR)/news.map
+
+c64/r2r-post::
+	python3 src/c64/make_d64.py r2r/c64/news.d64 "FUJINEWS" NEWS=$(EXECUTABLE)
 
 ########################################
 # CoCo customization for the programs with proportional fonts

@@ -25,6 +25,9 @@ void load_config(void) {
     uint16_t count = 0;
 
     fuji_set_appkey_details(CREATOR_ID, APP_ID, DEFAULT);
+#ifdef KEYS_WORK
+    if (KEYS_WORK)
+#endif
     if (fuji_read_appkey(CONFIG_KEY, &count, key)) {
         if (count >= 1 && key[0] < THEMES)
             theme = saved_theme = key[0];
@@ -79,6 +82,10 @@ void save_config(void) {
     /* If this fails, don't make the user wait for it again */
     saved_theme = theme;
     saved_font = font;
+#ifdef KEYS_WORK
+    if (!KEYS_WORK)
+        return;
+#endif
     key[0] = theme;
     key[1] = font;
     fuji_set_appkey_details(CREATOR_ID, APP_ID, DEFAULT);

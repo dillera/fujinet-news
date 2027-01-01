@@ -13,6 +13,11 @@
    date, source and page number. */
 #define FIELDS_SIZE     512
 
+#ifndef OPEN_NEWS
+#define OPEN_NEWS(url)  network_open(url, OPEN_MODE_HTTP_GET, OPEN_TRANS_NONE)
+#define CLOSE_NEWS(url) network_close(url)
+#endif
+
 const char *const categories[CATEGORIES] = {
     "top", "world", "science", "business", "technology", "health", "entertainment",
     "politics", "sports"
@@ -39,6 +44,10 @@ unsigned char news_init(void) {
 
 void *news_lend(unsigned size) {
     part_size = buffer_size - size - FIELDS_SIZE;
+#ifdef PART_MOST
+    if (part_size > PART_MOST)
+        part_size = PART_MOST;
+#endif
     return buffer + buffer_size - size;
 }
 
@@ -67,13 +76,13 @@ static const char *fetch(void) {
     unsigned char error;
 
     busy(1);
-    error = network_open(url, OPEN_MODE_HTTP_GET, OPEN_TRANS_NONE);
+    error = OPEN_NEWS(url);
     if (error == FN_ERR_OK) {
         length = READ_NEWS(url, (uint8_t *)buffer, part_size + FIELDS_SIZE - 1);
         if (length < 0)
             error = -length;
     }
-    network_close(url);
+    CLOSE_NEWS(url);
     busy(0);
     if (length < 0) {
         put_number(put(message, "Network error "), error);

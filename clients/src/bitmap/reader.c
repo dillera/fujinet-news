@@ -64,7 +64,7 @@ static unsigned char title(unsigned char draw) {
         styled(y, SMALL_SPACING, STYLE_SMALL);
         fill(0, y + SMALL_SPACING + 1, LINE_BYTES, 1, 1);
     }
-    return y + SMALL_SPACING + 5;
+    return BODY_TOP(y + SMALL_SPACING + 5);
 }
 
 static unsigned char top_of(unsigned char page) {
