@@ -43,6 +43,7 @@ After that it updates the tables and the program. `./deploy.sh password` changes
 | `c`, `l` | a category, and how many articles on a page (10, at most 100) |
 | `a`, `ps` | an article, and the size of a page, such as `39x22` |
 | `p` | which page |
+| `m` | what is asking, such as `atari-1.5`, for `/stats`. The names are in `usage.py`. The answer is the same without it |
 
 A list is `page/pages` and then lines of `id|date|title`. An article is its title, date, source and
 `page/pages`, and then the text. Empty lines are left out, and the last page is filled with them. With
@@ -72,6 +73,15 @@ add and remove feeds, and remove an article for good.
 
 For a second lock, put [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)
 in front of `/admin*`.
+
+## Stats page
+
+`/stats`, with the same login: how many clients there were, of which platforms, and how much they got, for
+today or up to 90 days, and a list of the last clients.
+
+A client is an internet address and a platform. The address isn't stored: only an HMAC of it, with a key that
+each database makes for itself. With that are kept the country, what the client calls itself, and counts for
+each day. Only clients from 1.5 on say what they are.
 
 ## How it works
 

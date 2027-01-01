@@ -13,6 +13,7 @@ from .text import one_line
 
 KEEP_DAYS = 30
 SKIP_DAYS = 14
+USAGE_DAYS = 90
 MOST_NEW = 90                   # articles in one run
 MOST_OF_FEED = 15
 AT_ONCE = 5
@@ -184,6 +185,7 @@ async def clean_up(db, now=None):
          old),
         ("DELETE FROM articles WHERE pubdate < ?", old),
         ("DELETE FROM skipped WHERE at < ?", utc(now - timedelta(days=SKIP_DAYS))),
+        ("DELETE FROM usage WHERE day < ?", utc(now - timedelta(days=USAGE_DAYS))[:10]),
         ("DELETE FROM runs WHERE id <= (SELECT MAX(id) FROM runs) - ?", 100),
         ("DELETE FROM sessions WHERE expires < ?", utc(now)),
         ("DELETE FROM login_attempts WHERE at < ?", utc(now - timedelta(days=1)))])

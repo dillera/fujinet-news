@@ -1,6 +1,8 @@
 """FujiNews on Cloudflare Workers: everything that needs Cloudflare is in this file. What is in public/
 goes out without it."""
 import re
+from asyncio import create_task
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlsplit
 
 import js
@@ -10,6 +12,7 @@ from workers import Response, WorkerEntrypoint
 from fujinews.admin import Request, admin
 from fujinews.api import answer
 from fujinews.ingest import FetchError, clean_up, ingest
+from fujinews.usage import record
 
 AGENT = "FujiNews/2.0 (news for 8-bit computers)"
 FETCH_SECONDS = 15
@@ -81,6 +84,18 @@ async def pbkdf2(password, salt, iterations):
     return js.Uint8Array.new(await subtle.deriveBits(how, key, 256)).to_bytes()
 
 
+async def count(db, query, request, method, size):
+    """That it can't be counted is no reason for the client not to get its news"""
+    try:
+        def header(name):
+            return str(request.headers.get(name) or "")
+
+        await record(db, query, header("cf-connecting-ip"), header("cf-ipcountry"), header("user-agent"),
+                     0 if method == "HEAD" else size, datetime.now(timezone.utc))
+    except Exception as error:
+        print("ERROR of usage", type(error).__name__, error)
+
+
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         db = D1(self.env.DB)
@@ -91,8 +106,11 @@ class Default(WorkerEntrypoint):
             if API.fullmatch(parts.path):
                 if method not in ("GET", "HEAD"):
                     return Response("", status=405)
-                reply = await answer(db, dict(parse_qsl(parts.query, encoding="latin-1")))
-            elif parts.path == "/admin" or parts.path.startswith("/admin/"):
+                query = dict(parse_qsl(parts.query, encoding="latin-1"))
+                reply = await answer(db, query)
+                # Cloudflare finishes this after the client has its answer
+                self.ctx.waitUntil(create_task(count(db, query, request, method, len(reply.body))))
+            elif parts.path in ("/admin", "/stats") or parts.path.startswith("/admin/"):
                 names = ("origin", "cookie", "cf-connecting-ip")
                 headers = {name: str(request.headers.get(name) or "") for name in names}
                 body = ""

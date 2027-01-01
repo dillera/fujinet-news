@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from database import Sqlite
-from fujinews import auth
+from fujinews import auth, usage
 from fujinews.admin import Request, admin
 from fujinews.api import answer
 from fujinews.extract import article_text
@@ -195,6 +195,39 @@ class Server(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.go("POST", "/admin/login", right,
                                         now=NOW + timedelta(minutes=16))).status, 303)
         self.assertEqual(auth.who("2001:db8::1"), auth.who("2001:db8::ffff:2"))
+
+    async def test_stats(self):
+        usage.key = None
+        async def seen(address, size, now=NOW, agent="", **query):
+            await usage.record(self.db, query, address, "US", agent, size, now)
+        await seen("192.0.2.1", 1000, NOW - timedelta(days=3), m="atari-1.2")
+        await seen("192.0.2.1", 500, NOW - timedelta(hours=1), m="atari-1.5")
+        await seen("192.0.2.1", 700, m="atari-1.5", a="1")
+        await seen("192.0.2.1", 50, m="c64-1.5")
+        await seen("2001:db8::1", 30, agent="<b>bot\x00", m="<script>-1")
+        rows = await self.db.all("SELECT * FROM usage ORDER BY day, platform")
+        self.assertEqual([(r["platform"], r["version"], r["lists"], r["articles"], r["bytes"]) for r in rows],
+                         [("atari", "1.2", 1, 0, 1000), ("", "", 1, 0, 30), ("atari", "1.5", 1, 1, 1200),
+                          ("c64", "1.5", 1, 0, 50)])
+        self.assertNotIn("192.0.2.1", str(rows))
+        self.assertEqual(len({r["client"] for r in rows}), 2)
+
+        self.assertIn("name=to value='/stats'", (await self.go("GET", "/stats")).body)
+        self.assertNotIn("CoCo", (await self.go("GET", "/stats")).body)
+        reply = await self.go("POST", "/admin/login", "to=/stats&password=" + PASSWORD.replace(" ", "+"))
+        self.assertEqual(reply.headers["Location"], "/stats")
+        bad = await self.go("POST", "/admin/login", "to=//evil.example&password=" + PASSWORD.replace(" ", "+"))
+        self.assertEqual(bad.headers["Location"], "/admin")
+        cookie = reply.headers["Set-Cookie"].partition(";")[0]
+        page = (await self.go("GET", "/stats", cookie=cookie)).body
+        for part in ("<dt>Active now<dd>3<", "<dt>Clients in 7 days<dd>3<", "<dt>Downloaded<dd>2.3 KB<",
+                     "<td>Atari<td>1<td>2<td>1<td>2.2 KB", "&lt;b&gt;bot<", "<td>Atari<td>1.5<td>US<td>"):
+            self.assertIn(part, page)
+        self.assertIn("<dt>Downloaded<dd>1.3 KB<", (await self.go("GET", "/stats?days=1", cookie=cookie)).body)
+        for days in ("x", "-1", "9999999999"):
+            self.assertEqual((await self.go("GET", "/stats?days=" + days, cookie=cookie)).status, 200)
+        await clean_up(self.db, NOW + timedelta(days=88))
+        self.assertEqual(len(await self.db.all("SELECT * FROM usage")), 3)
 
     async def test_changes(self):
         cookie, csrf = await self.log_in()
