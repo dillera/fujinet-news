@@ -13,7 +13,7 @@
 
 extern char buf[BUF_SIZE];
 
-const char *urlBase="http://" SERVER_HOST SERVER_PATH "?t=lf&ps=21x20&l=4";
+const char *urlBase="http://" SERVER_HOST SERVER_PATH "?" CLIENT_IS("vic20") "&t=lf&ps=21x20&l=4";
 
 /**
  * @brief setup PETSCII translation for SAN

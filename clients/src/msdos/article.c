@@ -110,7 +110,7 @@ void article(void)
 
     cputs((max_cols/2)-strlen(fetching_page)/2,11,fetching_page);
 
-    sprintf(url,"%s?t=lf&ps=%ux16&l=5&p=%u&a=%lu",urlBase,max_cols-2,selected_article_page,selected_article);
+    sprintf(url,"%s&t=lf&ps=%ux16&l=5&p=%u&a=%lu",urlBase,max_cols-2,selected_article_page,selected_article);
 
     fetch(url,article_data);
 

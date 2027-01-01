@@ -52,6 +52,7 @@ extern const char *no_fujinet;
 #define NO_FUJINET      no_fujinet
 #define OPEN_NEWS       open_news
 #define READ_NEWS       read_news
+#define CLIENT_NAME     "c64"
 #define CLOSE_NEWS      close_news
 #define KEYS_WORK       (!old_firmware)
 #define busy(on)

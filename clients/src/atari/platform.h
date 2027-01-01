@@ -30,6 +30,7 @@
 extern unsigned char spinning;
 #define busy(on)        (spinning = (on))
 #define READ_NEWS       network_read
+#define CLIENT_NAME     "atari"
 
 #define ENTER_KEY       "RETURN"
 #define BACK_KEY        "ESC"

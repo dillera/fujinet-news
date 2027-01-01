@@ -22,8 +22,8 @@ SOURCES = news.bas fujinet.bas input.bas screen.bas wrap.bas \
 all: $(PRODUCT).bin $(PRODUCT).rom
 
 # The address of the server, as the numbers that DATA takes: see lit_base in news.bas
-server.bas: ../src/server.h
-	python3 server.py ../src/server.h > $@
+server.bas: ../src/server.h ../src/version.h server.py
+	python3 server.py ../src/server.h ../src/version.h > $@
 
 $(PRODUCT).asm: $(SOURCES) server.bas
 	$(INTYBASIC) news.bas $(PRODUCT).asm $(LIBDIR)

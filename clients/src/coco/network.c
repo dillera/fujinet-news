@@ -12,10 +12,10 @@ char url[128];
  */
 static char response_buffer[2048];
 
-#define URL_BASE "N:HTTPS://" SERVER_HOST SERVER_PATH
+#define URL_BASE "N:HTTPS://" SERVER_HOST SERVER_PATH "?" CLIENT_IS("coco")
 
-#define ARTICLES_URL_SPEC "%s?t=lf&ps=%dx%d&l=%u&p=%u&c=%s"
-#define ARTICLE_URL_SPEC  "%s?t=lf&ps=%dx%d&p=%u&a=%lu"
+#define ARTICLES_URL_SPEC "%s&t=lf&ps=%dx%d&l=%u&p=%u&c=%s"
+#define ARTICLE_URL_SPEC  "%s&t=lf&ps=%dx%d&p=%u&a=%lu"
 
 void setup_url(bool articles)
 {

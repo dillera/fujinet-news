@@ -50,7 +50,7 @@ BURLA:  LD      HL,UQPAGE       ; article: &p=<page>&a=<id>
         CALL    RECPTR
         JP      FNTXSTR
 
-UQBASE: DB      "?t=lf&ps=20x8",0
+UQBASE: DB      "?m=astrocade-1.5&t=lf&ps=20x8",0
 UQLIST: DB      "&l=3&p=",0
 UQCAT:  DB      "&c=",0
 UQPAGE: DB      "&p=",0

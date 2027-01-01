@@ -7,7 +7,7 @@
 
 /* t=cr: a carriage return after each field, while the text keeps its own line feeds. The same
    string each time, so that the program has it only once. */
-#define API             "N:https://" SERVER_HOST SERVER_PATH "?t=cr"
+#define API             "N:https://" SERVER_HOST SERVER_PATH "?" CLIENT_IS(CLIENT_NAME) "&t=cr"
 #define FIELD_END       0x0D
 #define LINE_FEED       0x0A
 

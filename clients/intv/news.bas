@@ -301,7 +301,7 @@ END
 ' ASCII, and the wire (URLs) and the parsers need true ASCII. Generated
 ' from the quoted strings in the comments.
 
-    ' lit_base: the server's address and "?t=lf&ps=20x8", which the Makefile makes of ../src/server.h
+    ' lit_base: the server's address and "?m=intv-1.5&t=lf&ps=20x8", which the Makefile makes of ../src/server.h
     INCLUDE "server.bas"
     ' "&l=3&p="
 lit_listp:

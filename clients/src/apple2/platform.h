@@ -29,6 +29,7 @@ extern unsigned char paper;
 
 #define busy(on)
 #define READ_NEWS       network_read
+#define CLIENT_NAME     "apple2"
 
 #define ENTER_KEY       "RETURN"
 #define BACK_KEY        "ESC"

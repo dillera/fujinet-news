@@ -21,6 +21,7 @@
      ENTER_KEY, BACK_KEY    what those keys are called
      CELL_WIDTH, CELLS_LEFT, TITLE_X    where things go in the menu
      READ_NEWS              network_read, or what to call in its place
+     CLIENT_NAME            what the server's statistics call it: see ../server.h
      LOST_FUJINET, NO_FUJINET, OPEN_NEWS, CLOSE_NEWS, KEYS_WORK
                             only if fujinet-lib isn't enough: see news.c, main.c and config.c
      PART_MOST              characters to ask for at a time, if that is less than memory has room for

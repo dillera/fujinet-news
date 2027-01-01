@@ -62,7 +62,7 @@ const char *categoryNameToNum[] =
     "sports"
   };
 
-const char *urlBase = "N:HTTPS://" SERVER_HOST SERVER_PATH;
+const char *urlBase = "N:HTTPS://" SERVER_HOST SERVER_PATH "?" CLIENT_IS("adam");
 
 const char delim[2] = "|";
 
@@ -235,7 +235,7 @@ void article_list(void)
   smartkeys_status("  GETTING ARTICLES, PLEASE WAIT...");
 
   // Set up URL
-  sprintf(OC.url,"%s?t=lf&ps=32x21&l=7&p=%u&c=%s",urlBase,pageNum,categoryNameToNum[selected_category]);
+  sprintf(OC.url,"%s&t=lf&ps=32x21&l=7&p=%u&c=%s",urlBase,pageNum,categoryNameToNum[selected_category]);
 
   // Send to FujiNet
   while (eos_write_character_device(NET,(unsigned char *)OC,sizeof(OC)) < 0x80);
@@ -360,7 +360,7 @@ void article(void)
   memset(response,0,sizeof(response));
   
   // Set up URL
-  sprintf(OC.url,"%s?t=lf&ps=31x18&p=%u&a=%lu",urlBase,pageNum,articleId);
+  sprintf(OC.url,"%s&t=lf&ps=31x18&p=%u&a=%lu",urlBase,pageNum,articleId);
 
   // Send to FujiNet
   while (eos_write_character_device(NET,(unsigned char *)OC,sizeof(OC)) < 0x80);

@@ -29,6 +29,7 @@
 #define SHADOWED
 #define busy(on)        show_changes()
 #define READ_NEWS       network_read
+#define CLIENT_NAME     "coco3"
 
 #define ENTER_KEY       "ENTER"
 #define BACK_KEY        "BREAK"

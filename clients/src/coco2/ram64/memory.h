@@ -12,6 +12,7 @@
 /* The FujiNet can't write there directly */
 int read_news(const char *url, unsigned char *to, unsigned size);
 #define READ_NEWS       read_news
+#define CLIENT_NAME     "coco2"
 
 /* Turn the ROMs off, and interrupts, which need them; and the ROMs on again */
 void take_memory(void);

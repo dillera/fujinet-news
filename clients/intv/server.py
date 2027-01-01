@@ -1,10 +1,11 @@
-"""Make lit_base for news.bas: server.py SERVER.H > server.bas"""
+"""Make lit_base for news.bas: server.py SERVER.H VERSION.H > server.bas"""
 import re
 import sys
 
-with open(sys.argv[1]) as file:
-    host, path = re.findall(r'#define SERVER_(?:HOST|PATH) +"(.*)"', file.read())
-url = f"N:HTTPS://{host}{path}?t=lf&ps=20x8"
+text = "".join(open(path).read() for path in sys.argv[1:])
+host, path, version = (re.search(rf'#define {name} +"(.*)"', text)[1]
+                       for name in ("SERVER_HOST", "SERVER_PATH", "VERSION"))
+url = f"N:HTTPS://{host}{path}?m=intv-{version}&t=lf&ps=20x8"
 print(f"    ' Made by server.py: {url}\nlit_base:")
 codes = [*map(ord, url), 0]
 for at in range(0, len(codes), 14):

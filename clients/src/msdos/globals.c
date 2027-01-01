@@ -27,4 +27,4 @@ int selected_article_page_max = 1;
 
 unsigned long selected_article = 0UL;
 
-const char *urlBase = "N:HTTPS://" SERVER_HOST SERVER_PATH;
+const char *urlBase = "N:HTTPS://" SERVER_HOST SERVER_PATH "?" CLIENT_IS("msdos");

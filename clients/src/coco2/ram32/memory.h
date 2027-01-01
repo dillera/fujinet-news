@@ -8,6 +8,7 @@
 #define NEWS_SIZE       (0x7D80 - 0x6D00)           /* the stack takes 366 bytes of the rest */
 #define RAM             "32K"
 #define READ_NEWS       network_read
+#define CLIENT_NAME     "coco32k"
 
 /* No Times and Schoolbook, which would take 2.4K from the news */
 #define FEW_FONTS

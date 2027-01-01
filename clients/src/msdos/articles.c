@@ -73,7 +73,7 @@ void articles(void)
 
     memset(url,0x00,sizeof(url));
     memset(articles_data,0x00,sizeof(articles_data));
-    sprintf(url,"%s?t=lf&ps=%ux20&l=5&p=%u&c=%s",urlBase,max_cols-2,selected_articles_page,category_names[selected_topic]);
+    sprintf(url,"%s&t=lf&ps=%ux20&l=5&p=%u&c=%s",urlBase,max_cols-2,selected_articles_page,category_names[selected_topic]);
 
     fetch(url,articles_data);
 
