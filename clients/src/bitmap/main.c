@@ -12,6 +12,8 @@
 #include "reader.h"
 #include "screen.h"
 #include "strings.h"
+#include "../server.h"
+#include "../version.h"
 
 /* The categories' cells. screen.h and platform.h have the rest. */
 #define COLUMNS         3
@@ -40,7 +42,7 @@ static void draw_menu(unsigned char category) {
     draw_logo(16, MENU_LOGO_TOP);
     text(TITLE_X, MENU_LOGO_TOP + 4, font_bold, "News reader client");
     text(TITLE_X, MENU_LOGO_TOP + 17, font_body, "Original by bocianu");
-    text(16, 64, font_small, "Server: fujinet.online/8bitnews");
+    text(16, 64, font_small, "Server: " SERVER_HOST);
     styled(64, 11, STYLE_SMALL);
     text(16, 86, font_body, "Choose a category:");
     styled(86, 12, STYLE_TITLE);

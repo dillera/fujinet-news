@@ -17,7 +17,7 @@ TOPENT: LD      HL,PALTOP
         CALL    ROWFIL
         LD      HL,SHDR
         LD      D,0
-        LD      E,4
+        LD      E,2
         LD      C,CSBNDA
         LD      B,20
         CALL    TXTAT

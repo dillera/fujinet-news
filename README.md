@@ -7,6 +7,7 @@ Dec. 2024 - The server recently was updated to pull feeds from a new source, thi
 
 
 ## Clients
+From version 1.5 on they all use the same news server, whose address is in `clients/src/server.h`.
 
 ### Atari
 Client using CC65, with proportional fonts. See [its README](clients/src/bitmap/README.md).

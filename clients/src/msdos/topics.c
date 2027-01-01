@@ -9,6 +9,7 @@
 #include "topics.h"
 #include "screen.h"
 #include "select.h"
+#include "../version.h"
 
 extern unsigned char selected_topic;
 
@@ -43,7 +44,7 @@ void topics(void)
     
     box(2,2,36,5);
     shadow(2,2,36,5);
-    cputs(10,3,"#FUJINET NEWS READER");
+    cputs(10,3,"#FUJINET NEWS READER " VERSION);
 
     _fgColor=WHITE;
     _bgColor=MAGENTA;

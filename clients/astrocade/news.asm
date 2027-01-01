@@ -131,7 +131,7 @@ KWAIT:  CALL    KEYRAW
 
         LD      HL,SHDR
         LD      D,2
-        LD      E,4
+        LD      E,2
         LD      C,CSACC
         LD      B,20
         CALL    TXTAT
@@ -171,7 +171,7 @@ PALRDR: DB      00H,07H,0F2H,5FH        ; black ink, white band text,
 PALINF: DB      00H,07H,51H,5FH         ; the reader with color 1 turned
         DB      00H,07H,51H,5FH         ;   red: bands flip, no redraw
 
-SHDR:   DB      "FUJINET NEWS",0
+SHDR:   DB      "FUJINET NEWS 1.5",0
 SNOFN:  DB      "FujiNet not found",0
 SRETRY: DB      "Any key retries",0
 SFETCH: DB      "Fetching...",0

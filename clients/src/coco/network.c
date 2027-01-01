@@ -4,6 +4,7 @@
 #include "fujinet-network.h"
 #include "globals.h"
 #include "cocotext.h"
+#include "../server.h"
 
 char url[128];
 /**
@@ -11,7 +12,7 @@ char url[128];
  */
 static char response_buffer[2048];
 
-#define URL_BASE "N:HTTPS://FUJINET.ONLINE/8bitnews/news.php"
+#define URL_BASE "N:HTTPS://" SERVER_HOST SERVER_PATH
 
 #define ARTICLES_URL_SPEC "%s?t=lf&ps=%dx%d&l=%u&p=%u&c=%s"
 #define ARTICLE_URL_SPEC  "%s?t=lf&ps=%dx%d&p=%u&a=%lu"

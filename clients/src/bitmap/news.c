@@ -3,9 +3,10 @@
 #include "fujinet-network.h"
 #include "news.h"
 #include "strings.h"
+#include "../server.h"
 
 /* t=cr: a carriage return after each field, while the text keeps its own line feeds */
-#define API             "N:https://fujinet.online/8bitnews/news.php?t=cr"
+#define API             "N:https://" SERVER_HOST SERVER_PATH "?t=cr"
 #define FIELD_END       0x0D
 #define LINE_FEED       0x0A
 

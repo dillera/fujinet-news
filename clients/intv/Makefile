@@ -21,7 +21,11 @@ SOURCES = news.bas fujinet.bas input.bas screen.bas wrap.bas \
 
 all: $(PRODUCT).bin $(PRODUCT).rom
 
-$(PRODUCT).asm: $(SOURCES)
+# The address of the server, as the numbers that DATA takes: see lit_base in news.bas
+server.bas: ../src/server.h
+	python3 server.py ../src/server.h > $@
+
+$(PRODUCT).asm: $(SOURCES) server.bas
 	$(INTYBASIC) news.bas $(PRODUCT).asm $(LIBDIR)
 
 # .bin + .cfg -- for loading from SD via the cartridge menu.
@@ -36,4 +40,4 @@ run: $(PRODUCT).rom
 	./run.sh
 
 clean:
-	rm -f $(PRODUCT).asm $(PRODUCT).bin $(PRODUCT).cfg $(PRODUCT).rom $(PRODUCT).lst
+	rm -f server.bas $(PRODUCT).asm $(PRODUCT).bin $(PRODUCT).cfg $(PRODUCT).rom $(PRODUCT).lst

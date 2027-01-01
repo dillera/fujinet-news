@@ -7,6 +7,7 @@
  */
 
 #include "globals.h"
+#include "../server.h"
 
 State state;
 
@@ -26,4 +27,4 @@ int selected_article_page_max = 1;
 
 unsigned long selected_article = 0UL;
 
-const char *urlBase = "N:HTTPS://FUJINET.ONLINE/8bitnews/news.php";
+const char *urlBase = "N:HTTPS://" SERVER_HOST SERVER_PATH;

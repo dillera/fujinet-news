@@ -23,3 +23,8 @@ __pycache__/
 *.pyc
 .gitignore
 clients/coco/.vscode/c_cpp_properties.json
+clients/astrocade/build/
+clients/intv/server.bas
+clients/intv/news.asm
+clients/intv/news.cfg
+clients/intv/news.rom

@@ -45,7 +45,7 @@ article fetch or page flip) redraws instantly with no network round trip.
 ## Protocol
 
 One-shot HTTP GETs against
-`N:HTTPS://FUJINET.ONLINE/8bitnews/news.php?t=lf&ps=20x8` (override with
+the server in `../src/server.h`, with `?t=lf&ps=20x8` (override with
 `ENDPOINT=` at build time):
 
     &l=3&p=<page>&c=<category>   article list: cur/total, then id|date|title

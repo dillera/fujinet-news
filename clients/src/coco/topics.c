@@ -14,6 +14,7 @@
 #include "cocotext.h"
 #include "colorpicker.h"
 #include "appkey.h"
+#include "../version.h"
 
 #define MENU_Y_16 3
 #define MENU_Y_24 8
@@ -51,7 +52,7 @@ TopicState topics_display(void)
     {
         clear_screen(3);
         gotoxy(0, 0);
-        printf("      FUJINET  NEWS TOPICS      ");
+        printf("    FUJINET NEWS " VERSION " TOPICS     ");
         shadow(1, 0xA0);
         bar(0);
 
@@ -80,7 +81,7 @@ TopicState topics_display(void)
         clear_screen(1);
 
         gotoxy(0, 0);
-        printf("%*s%s%*s", (int)((textMode - 20) >> 1), "", "FUJINET  NEWS TOPICS", (int)((textMode - 20) >> 1), "");
+        printf("%*s%s%*s", (int)((textMode - 24) >> 1), "", "FUJINET NEWS " VERSION "  TOPICS", (int)((textMode - 24) >> 1), "");
         bar(0);
 
         for (byte i = 0; i < 9; i++)

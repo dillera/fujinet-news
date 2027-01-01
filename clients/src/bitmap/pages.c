@@ -5,6 +5,7 @@
 #include "pages.h"
 #include "reader.h"
 #include "screen.h"
+#include "../version.h"
 
 #define LEFT            (MARGIN + 6)
 

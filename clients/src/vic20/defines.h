@@ -8,6 +8,8 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
+#include "../version.h"
+
 #define BUF_SIZE  512
 
 #define CH_RETURN 0x0D
@@ -18,7 +20,7 @@
 #define CH_LEFT   0x5F
 
 #define TOPICS_MAX 9
-#define TOPICS_TOP " FUJINET NEWS READER     SELECT A TOPIC     "
+#define TOPICS_TOP " FUJINET NEWS " VERSION "        SELECT A TOPIC     "
 #define TOPICS_BOT " CRSR   SELECT TOPIC   RETURN SEE RESULTS   "
 #define TOPICS_Y   3
 

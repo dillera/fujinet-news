@@ -1,6 +1,6 @@
 ' news.bas -- FujiNet News for the Intellivision, entry point.
 '
-' A three-screen reader for the 8bitnews service at fujinet.online, over
+' A three-screen reader for the FujiNet news server, over
 ' the FujiNet mailbox transport (fujinet.bas, the shared library from
 ' netcat/intv -- see its header for the $9C00 mailbox contract):
 '
@@ -74,7 +74,7 @@ nw_start:
     BORDER CS_BLACK
     WAIT
     CLS
-    PRINT AT screenpos(4,3) COLOR CS_YELLOW,"FUJINET NEWS"
+    PRINT AT screenpos(2,3) COLOR CS_YELLOW,"FUJINET NEWS 1.5"
     PRINT AT screenpos(0,5) COLOR CS_WHITE,"WAITING FOR FUJINET"
     GOSUB fn_wait_mailbox
     IF fn_ok = 1 THEN GOTO nw_ready
@@ -202,7 +202,7 @@ END
 ' fixed query prefix (t=lf, ps=20x8). Caller appends &-params after.
 url_base: PROCEDURE
     #fn_src = VARPTR lit_base(0)
-    ls_max = 60
+    ls_max = 127
     GOSUB fn_strlen
     GOSUB fn_putstr
 END
@@ -301,12 +301,8 @@ END
 ' ASCII, and the wire (URLs) and the parsers need true ASCII. Generated
 ' from the quoted strings in the comments.
 
-    ' "N:HTTPS://FUJINET.ONLINE/8bitnews/news.php?t=lf&ps=20x8"
-lit_base:
-    DATA 78,58,72,84,84,80,83,58,47,47,70,85,74,73
-    DATA 78,69,84,46,79,78,76,73,78,69,47,56,98,105
-    DATA 116,110,101,119,115,47,110,101,119,115,46,112,104,112
-    DATA 63,116,61,108,102,38,112,115,61,50,48,120,56,0
+    ' lit_base: the server's address and "?t=lf&ps=20x8", which the Makefile makes of ../src/server.h
+    INCLUDE "server.bas"
     ' "&l=3&p="
 lit_listp:
     DATA 38,108,61,51,38,112,61,0

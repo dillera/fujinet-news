@@ -1,6 +1,6 @@
 # FujiNet News for Intellivision
 
-A three-screen reader for the 8bitnews service at `fujinet.online`,
+A three-screen reader for the FujiNet news server,
 written in IntyBASIC, talking to FujiNet through the memory-mapped
 mailbox at `$9C00` (PiRTO II / Minty-FujiNet cartridge, or jzIntv's
 `--fujinet` peripheral).
@@ -86,7 +86,7 @@ JZINTV_DIR=... FUJINET_TARGET=host:port ./run.sh
 ## Server API
 
 ```
-https://fujinet.online/8bitnews/news.php
+https://SERVER_HOST/news.php, from ../src/server.h
   ?t=lf&ps=20x8            fixed prefix (LF line endings, 20x8 wrap)
   &l=3&p=<page>&c=<name>   article list (page/total, then id|date|title)
   &p=<page>&a=<id>         one article (title, date, source, page/total, body)

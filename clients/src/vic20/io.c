@@ -9,10 +9,11 @@
 #include <string.h>
 #include <stdio.h>
 #include "defines.h"
+#include "../server.h"
 
 extern char buf[BUF_SIZE];
 
-const char *urlBase="http://fujinet.online/8bitnews/news.php?t=lf&ps=21x20&l=4";
+const char *urlBase="http://" SERVER_HOST SERVER_PATH "?t=lf&ps=21x20&l=4";
 
 /**
  * @brief setup PETSCII translation for SAN

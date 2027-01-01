@@ -17,6 +17,8 @@
 #include "input.h"
 #include "font.h"
 #include "bar.h"
+#include "../server.h"
+#include "../version.h"
 
 #define NET 0x09
 #define READ 4
@@ -60,7 +62,7 @@ const char *categoryNameToNum[] =
     "sports"
   };
 
-const char *urlBase = "N:HTTPS://FUJINET.ONLINE/8bitnews/news.php";
+const char *urlBase = "N:HTTPS://" SERVER_HOST SERVER_PATH;
 
 const char delim[2] = "|";
 
@@ -156,7 +158,7 @@ void categories(void)
   vdp_vfill(MODE2_ATTR+0x1000,0xF4,0x0100);
   
   cprintf("\x20\x20\x20\x20\x20\x9A\x9B\x9C\x20\x20\x20\x20\x20\n");
-  cprintf("\x80\x81\x82\x83\x84\x94\x95\x96\x8A\x8B\x8C\x8D\x8e NEWS READER CLIENT");
+  cprintf("\x80\x81\x82\x83\x84\x94\x95\x96\x8A\x8B\x8C\x8D\x8e NEWS READER " VERSION "   ");
   cprintf("\x85\x86\x87\x88\x89\x97\x98\x99\x8F\x90\x91\x92\x93  FOR COLECO  ADAM ");
   cprintf("\x20\x20\x20\x20\x20\x20\x9D\x9E\x9F\x20\x20\x20\x20\n\n");  
 
@@ -166,7 +168,7 @@ void categories(void)
 
   vdp_color(1,5,7);
   
-  cprintf("%32s","FUJINET.ONLINE/8bitnews/");
+  cprintf("%32s",SERVER_HOST);
 
   vdp_color(1,15,7);
 
