@@ -1,0 +1,9 @@
+[project]
+name = "fujinews"
+version = "2.0.0"
+description = "The news server for FujiNet clients"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["workers-py", "workers-runtime-sdk"]

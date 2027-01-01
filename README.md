@@ -3,7 +3,8 @@ This repo contains the server and client code for reading new via the FujiNet an
 
 
 ## Server
-Dec. 2024 - The server recently was updated to pull feeds from a new source, this is the older code for now.
+`server-2027-python` is the one that the clients use from version 1.5 on: in Python, for Cloudflare Workers. See
+[its README](server-2027-python/README.md). `server` has the one before it, in PHP.
 
 
 ## Clients

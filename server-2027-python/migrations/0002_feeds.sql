@@ -1,0 +1,20 @@
+-- To start with. They can be changed on the admin page.
+INSERT INTO feeds (category, url) VALUES
+  ('top', 'https://feeds.npr.org/1001/rss.xml'),
+  ('top', 'https://www.cbsnews.com/latest/rss/main'),
+  ('world', 'https://feeds.bbci.co.uk/news/world/rss.xml'),
+  ('world', 'https://www.theguardian.com/world/rss'),
+  ('science', 'https://phys.org/rss-feed/'),
+  ('science', 'https://www.sciencedaily.com/rss/top/science.xml'),
+  ('business', 'https://www.theguardian.com/business/rss'),
+  ('business', 'https://feeds.bbci.co.uk/news/business/rss.xml'),
+  ('technology', 'https://feeds.arstechnica.com/arstechnica/index'),
+  ('technology', 'https://feeds.bbci.co.uk/news/technology/rss.xml'),
+  ('health', 'https://feeds.npr.org/1128/rss.xml'),
+  ('health', 'https://www.theguardian.com/society/health/rss'),
+  ('entertainment', 'https://feeds.npr.org/1008/rss.xml'),
+  ('entertainment', 'https://www.theguardian.com/culture/rss'),
+  ('politics', 'https://www.pbs.org/newshour/feeds/rss/politics'),
+  ('politics', 'https://www.theguardian.com/us-news/us-politics/rss'),
+  ('sports', 'https://www.espn.com/espn/rss/news'),
+  ('sports', 'https://feeds.bbci.co.uk/sport/rss.xml');

@@ -1,0 +1,27 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "fujinews",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Its address is fujinews.YOUR-SUBDOMAIN.workers.dev, which the clients have built in: see
+	// clients/src/server.h.
+	"workers_dev": true,
+	"preview_urls": false,
+	// The page for humans, at /. The program gets all that isn't a file there.
+	"assets": { "directory": "public" },
+
+	// Every hour, for the feeds whose time it is. CRON_MINUTE in ingest.py is the 7.
+	// Runs of an hour or more apart get 15 minutes of CPU time, on the paid plan.
+	"triggers": { "crons": ["7 * * * *"] },
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "fujinews",
+			// ./deploy.sh fills this in, when it makes the database. It is no secret.
+			"database_id": "04f0b33c-3261-46cf-a6c1-b6b0a0e2432e",
+			"migrations_dir": "migrations"
+		}
+	],
+	"observability": { "enabled": true }
+}
