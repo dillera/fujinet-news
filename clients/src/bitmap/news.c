@@ -5,7 +5,8 @@
 #include "strings.h"
 #include "../server.h"
 
-/* t=cr: a carriage return after each field, while the text keeps its own line feeds */
+/* t=cr: a carriage return after each field, while the text keeps its own line feeds. The same
+   string each time, so that the program has it only once. */
 #define API             "N:https://" SERVER_HOST SERVER_PATH "?t=cr"
 #define FIELD_END       0x0D
 #define LINE_FEED       0x0A
@@ -103,7 +104,7 @@ const char *get_headlines(unsigned char category, unsigned page) {
     char *end;
     struct headline *item = headlines;
 
-    end = put(put(url, API "&l=7&c="), categories[category]);
+    end = put(put(put(url, API), "&l=7&c="), categories[category]);
     put_number(put(end, "&p="), page);
     error = fetch();
     headline_count = 0;
@@ -150,7 +151,7 @@ const char *get_article(const char *id, unsigned part) {
     const char *error;
     char *end;
 
-    end = put_number(put(url, API "&ps="), part_size);
+    end = put_number(put(put(url, API), "&ps="), part_size);
     end = put(put(end, "x1&a="), id);
     put_number(put(end, "&p="), part);
     error = fetch();
